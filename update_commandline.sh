@@ -13,6 +13,7 @@ echo "Done updating MacPorts."
 
 echo
 echo "Updating Homebrew..."
+brew update
 brew upgrade
 brew cleanup
 rtn_code=$((${rtn_code} + $?))
