@@ -48,7 +48,7 @@ fi
 git_revision=$(git_short_revision "${the_target}")
 
 if [ -n "${git_revision}" ]; then
-	the_filename="${target_folder}/${whe_name}.rev${git_revision}.$(now).modified${message}"
+	the_filename="${target_folder}/${the_name}.rev${git_revision}.$(now).modified${message}"
 	the_files=$(git_status_files)
 else
 	the_filename="${target_folder}/${the_name}.$(now).modified${message}"

@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 
-for x in $@; do
+sed_args_iwb02=""
+
+for x in "$@"; do
 	if [ -z "$sed_cmd_iwb02" ]; then
 		sed_cmd_iwb02="$x"
 	else
@@ -8,7 +10,7 @@ for x in $@; do
 	fi
 done
 
-sed $sed_args_iwb02 -n '
+sed "$sed_args_iwb02" -n '
 1h
 1!H
 $ {

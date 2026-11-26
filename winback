@@ -47,7 +47,7 @@ fi
 svn_revision=$(svn_revision "${the_target}")
 
 if [ -n "${svn_revision}" ]; then
-	cmd="zip -rq ${target_folder}/${the_name}.rev-${svn_revision}.$(now)${message}.zip ${the_targt}"
+	cmd="zip -rq ${target_folder}/${the_name}.rev-${svn_revision}.$(now)${message}.zip ${the_target}"
 else
 	cmd="zip -rq ${target_folder}/${the_name}.$(now)${message}.zip ${the_target}"
 fi

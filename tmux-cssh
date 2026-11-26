@@ -14,7 +14,6 @@ TMUX_LAYOUT="tiled"
 # Config-file in home directory
 CONFIG_FILENAME=".tmux-cssh"
 HOME_CONFIG_FILENAME="$(echo ~)/${CONFIG_FILENAME}"
-CONFIG_SETTING_NAME=""
 
 # Outputs script syntax and help
 syntax() {

@@ -64,7 +64,9 @@ else
 	if [[ ${inparallel} == true ]]; then
 		lsp -f "${folders}" "cd {}; ${action}"; exit_code=$?
 	else
-		echo ${folders} | while read x; do echo "${RUN_FOLDER}/$x"; cd "${RUN_FOLDER}/$x"; ${action}; exit_code=$((${exit_code} + $?)); done
+		echo ${folders} | while read x; do
+			echo "${RUN_FOLDER}/$x"; cd "${RUN_FOLDER}/$x"; ${action}; exit_code=$((${exit_code} + $?));
+		done
 	fi
 fi
 

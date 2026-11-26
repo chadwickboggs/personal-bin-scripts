@@ -47,7 +47,7 @@ fi
 svn_revision=$(svn_revision "${the_target}")
 
 if [ -n "${svn_revision}" ]; then
-	cmd="tar -czf ${target_folder}/${the_name}.rev-${svn_revision}.$(now)${message}.tgz ${the_targt}"
+	cmd="tar -czf ${target_folder}/${the_name}.rev-${svn_revision}.$(now)${message}.tgz ${the_target}"
 else
 	cmd="tar -czf ${target_folder}/${the_name}.$(now)${message}.tgz ${the_target}"
 fi

@@ -47,7 +47,7 @@ else
 		rm -v "$cdf"
 
 		if [ $? != 0 ]; then
-			echo "Unable to rm the complied deployed file \"$compiled_deployed_files\".  Exiting."
+			echo "Unable to rm the complied deployed file \"$cdf\".  Exiting."
 			exit 1
 		fi
 	done
