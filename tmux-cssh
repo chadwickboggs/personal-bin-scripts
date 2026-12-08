@@ -1,127 +1,127 @@
 #!/bin/sh
 
-THIS_BASENAME=$(basename "$0")
-TMUX_SESSION_NAME="tmux-cssh"
-HOSTS=""
-USER=""
-IDENTITY=""
-FILENAME=""
-SSH_COMMAND="ssh"
-SSH_ARGS=""
-SYNCHRONIZE_PANES="true"
-TMUX_LAYOUT="tiled"
+this_basename=$(basename "$0")
+tmux_session_name="tmux-cssh"
+hosts=""
+user=""
+identity=""
+filename=""
+ssh_command="ssh"
+ssh_args=""
+synchronize_panes="true"
+tmux_layout="tiled"
 
-# Config-file in home directory
-CONFIG_FILENAME=".tmux-cssh"
-HOME_CONFIG_FILENAME="$(echo ~)/${CONFIG_FILENAME}"
-CONFIG_SETTING_NAME=""
+# config-file in home directory
+config_filename=".tmux-cssh"
+home_config_filename="$(echo ~)/${config_filename}"
+config_setting_name=""
 
-# Outputs script syntax and help
+# outputs script syntax and help
 syntax() {
-	echo "Syntax: ${THIS_BASENAME} [-h|-u [user]|-c|--certificate|-i|--identity [path to certificate-/identity-file]|-sc [ssh-server-connect-string]|-sa [additional ssh arguments]|-ss,-csc [ssh-command]|-ts [session-name]|-ns|-tl [tmux-layout]|-set|-q|-f [filename]|-cs [name of config-parameters to use]|[-dc,-ds]]"
+	echo "syntax: ${this_basename} [-h|-u [user]|-c|--certificate|-i|--identity [path to certificate-/identity-file]|-sc [ssh-server-connect-string]|-sa [additional ssh arguments]|-ss,-csc [ssh-command]|-ts [session-name]|-ns|-tl [tmux-layout]|-set|-q|-f [filename]|-cs [name of config-parameters to use]|[-dc,-ds]]"
 	echo
 
-	echo "-h | --help                                This help."
+	echo "-h | --help                                this help."
 	echo
 
-	echo "-u | --user                                User to use."
+	echo "-u | --user                                user to use."
 	echo
 
 	echo "-c | --certificate"
-	echo "-i | --identity                            Path to ssh key (identity/-certificate-file) to use."
+	echo "-i | --identity                            path to ssh key (identity/-certificate-file) to use."
 	echo
 
-	echo "-sc | --ssh-server-connect-string          SSH-connection-string, multiple."
+	echo "-sc | --ssh-server-connect-string          ssh-connection-string, multiple."
 	echo
 
-	echo "-sa | --ssh_args                           SSH connection arguments, used on every session."
+	echo "-sa | --ssh_args                           ssh connection arguments, used on every session."
 	echo
 
 	echo "-ss, -cs |"
-	echo "	--ssh_command, --custom-cssh-command     SSH command to use."
+	echo "	--ssh_command, --custom-cssh-command     ssh command to use."
 	echo
 
-	echo "-ts | --tmux-session-name                  Alternative tmux-session-name, default: ${THIS_BASENAME}"
+	echo "-ts | --tmux-session-name                  alternative tmux-session-name, default: ${this_basename}"
 	echo
 
-	echo "-tl | --tmuxlayout                         Use different layouts (tiled, even-vertical... ) see in man tmux for more information"
+	echo "-tl | --tmuxlayout                         use different layouts (tiled, even-vertical... ) see in man tmux for more information"
 	echo
 
-	echo "-set | --set-epoch-time                    Like -ts, but quickly set the current epoch time, overwrites -ts"
+	echo "-set | --set-epoch-time                    like -ts, but quickly set the current epoch time, overwrites -ts"
 	echo
 
-	echo "-ns | --new-session                        Initializes a new session, like -ts [name]."
+	echo "-ns | --new-session                        initializes a new session, like -ts [name]."
 	echo
 
-	echo "-q | --quiet                               Quiet-mode."
+	echo "-q | --quiet                               quiet-mode."
 	echo
 
-	echo "-f | --filename                            Filename of textfile to get -sc connection-strings from, line separated, multiple."
+	echo "-f | --filename                            filename of textfile to get -sc connection-strings from, line separated, multiple."
 	echo
 
-	echo "-cs | --config-setting                     Name of config-settings which should be gotten from config-file '${HOME_CONFIG_FILENAME}'. This can be a grep-regular expression to find the name(s), multiple."
+	echo "-cs | --config-setting                     name of config-settings which should be gotten from config-file '${home_config_filename}'. this can be a grep-regular expression to find the name(s), multiple."
 	echo
 
-	echo "-dc | --dont-clusterize                    Don't clusterize ..."
-	echo "-ds | --dont-synchronize                   Don't synchronize keyboard in panes, default: tmux should synchronize."
+	echo "-dc | --dont-clusterize                    don't clusterize ..."
+	echo "-ds | --dont-synchronize                   don't synchronize keyboard in panes, default: tmux should synchronize."
 	echo
 
-	echo "* Other arguments will be interpreted as '-sc'."
+	echo "* other arguments will be interpreted as '-sc'."
 	echo
 
-	echo "* For a maybe newer version of ${THIS_BASENAME} take a look on https://github.com/dennishafemann/tmux-cssh"
+	echo "* for a maybe newer version of ${this_basename} take a look on https://github.com/dennishafemann/tmux-cssh"
 	echo
 }
 
-# Output given parameters if not in quiet-mode
+# output given parameters if not in quiet-mode
 output() {
-	if [ "${QUIET}" != "true" ]; then
+	if [ "${quiet}" != "true" ]; then
 		echo "$@"
 	fi
 }
 
-# Analyse given parameter into environment
-analyseParameters() {
-	# Walk through parameters
+# analyse given parameter into environment
+analyseparameters() {
+	# walk through parameters
 	while [ $# -gt 0 ]; do
 		case "$1" in
 			-h|--help) syntax; exit;;
-			-u|--user) USER="$2"; shift;;
-			-c|--certificate|-i|--identity) IDENTITY="$2"; shift;;
+			-u|--user) user="$2"; shift;;
+			-c|--certificate|-i|--identity) identity="$2"; shift;;
 			-sc|--ssh-server-connect-string)
 				if [ "$2" != "" ]; then
-					if [ -z $HOSTS ]; then
-						HOSTS="$2"
+					if [ -z $hosts ]; then
+						hosts="$2"
 					else
-						HOSTS="${HOSTS},$2"
+						hosts="${hosts},$2"
 					fi
 				fi
 				shift;;
-			-sa|--ssh_args) SSH_ARGS="${SSH_ARGS} $2"; shift;;
-			-ss|-csc|--ssh_command,--custom-ssh-command) SSH_COMMAND="$2"; shift;;
-			-ts|--tmux-session-name) TMUX_SESSION_NAME="$2"; shift;;
+			-sa|--ssh_args) ssh_args="${ssh_args} $2"; shift;;
+			-ss|-csc|--ssh_command,--custom-ssh-command) ssh_command="$2"; shift;;
+			-ts|--tmux-session-name) tmux_session_name="$2"; shift;;
 			-tl|--tmuxlayout)
 				case "$2" in
-					h|h) TMUX_LAYOUT="even-horizontal";;
-					v|V) TMUX_LAYOUT="even-vertical";;
-					t|T) TMUX_LAYOUT="tiled";;
-					*) TMUX_LAYOUT="$2";;
+					h|h) tmux_layout="even-horizontal";;
+					v|v) tmux_layout="even-vertical";;
+					t|t) tmux_layout="tiled";;
+					*) tmux_layout="$2";;
 				esac
 			shift;;
-			-set|--set-epoch-time) TMUX_SESSION_NAME="$(date +"%s")";;
-			-ns|--new-session) TMUX_SESSION_NAME="${TMUX_SESSION_NAME}_$(date +%s)";;
-			-q|-quiet) QUIET="true";;
-			-f|--filename) FILENAME="${FILENAME} $2"; shift;;
+			-set|--set-epoch-time) tmux_session_name="$(date +"%s")";;
+			-ns|--new-session) tmux_session_name="${tmux_session_name}_$(date +%s)";;
+			-q|-quiet) quiet="true";;
+			-f|--filename) filename="${filename} $2"; shift;;
 			-cs|--config-setting)
 				get_parameters_from_config_settings_name "$2"
 				shift;;
-			-dc|--dont-clusterize|-ds|--dont-synchronize) SYNCHRONIZE_PANES="false";;
+			-dc|--dont-clusterize|-ds|--dont-synchronize) synchronize_panes="false";;
 			*)
 				if [ "$1" != "" ]; then
-					if [ -z "$HOSTS" ]; then
-						HOSTS="$1"
+					if [ -z "$hosts" ]; then
+						hosts="$1"
 					else
-						HOSTS="${HOSTS},$1"
+						hosts="${hosts},$1"
 					fi
 				fi
 			;;
@@ -132,183 +132,183 @@ analyseParameters() {
 }
 
 get_parameters_from_config_settings_name() {
-	configSettingName=$1
+	configsettingname=$1
 
-	# Check if a config-settings name is given
-	if [ "${configSettingName}" != "" ]; then
-		# If home-config-file available
-		if [ -f "${HOME_CONFIG_FILENAME}" ]; then
-			output "* Searching for config setting name '${configSettingName}' ..."
+	# check if a config-settings name is given
+	if [ "${configsettingname}" != "" ]; then
+		# if home-config-file available
+		if [ -f "${home_config_filename}" ]; then
+			output "* searching for config setting name '${configsettingname}' ..."
 
-			# Read every line from config-settings file
-			analyseParametersString=""
+			# read every line from config-settings file
+			analyseparametersstring=""
 
-			while read configSettingsRow; do
-				# Seperate Name and parameters
-				configSettingsName=$(echo ${configSettingsRow} | cut -d ":" -f 1)
-				configSettingsParameters=$(echo ${configSettingsRow} | cut -d ":" -f 2)
+			while read configsettingsrow; do
+				# seperate name and parameters
+				configsettingsname=$(echo ${configsettingsrow} | cut -d ":" -f 1)
+				configsettingsparameters=$(echo ${configsettingsrow} | cut -d ":" -f 2)
 
-				# Match name against given settings-name
-				matched=$(echo ${configSettingsName} | grep "^${configSettingName}$")
+				# match name against given settings-name
+				matched=$(echo ${configsettingsname} | grep "^${configsettingname}$")
 
-				# Matched ?
+				# matched ?
 				if [ "${matched}" != "" ]; then
-					output "* Matched config-settings '${matched}', analysing parameters, ${configSettingsParameters} ..."
-					analyseParametersString="${analyseParametersString} ${configSettingsParameters}"
+					output "* matched config-settings '${matched}', analysing parameters, ${configsettingsparameters} ..."
+					analyseparametersstring="${analyseparametersstring} ${configsettingsparameters}"
 				fi
-			done < "${HOME_CONFIG_FILENAME}"
+			done < "${home_config_filename}"
 
-			# Analyse parameters string
-			if [ "${analyseParametersString}" != "" ]; then
-					analyseParameters ${analyseParametersString}
+			# analyse parameters string
+			if [ "${analyseparametersstring}" != "" ]; then
+					analyseparameters ${analyseparametersstring}
 			fi
 		else
-			output "No config-settings-file '${HOME_CONFIG_FILENAME}' available."
+			output "no config-settings-file '${home_config_filename}' available."
 		fi
 	fi
 }
 
-# Set synchronization for given tmux-session-names
-# Parameter: $1 = true if tmux should synchronize panes
-#            $2 = TMUX-Session-Name
-synchronizePanes() {
-	# Set pane synchronisation
+# set synchronization for given tmux-session-names
+# parameter: $1 = true if tmux should synchronize panes
+#            $2 = tmux-session-name
+synchronizepanes() {
+	# set pane synchronisation
 	if [ "$1" = "true" ]; then
-		syncValue='on'
+		syncvalue='on'
 	else
-		syncValue='off'
+		syncvalue='off'
 	fi
 
-	tmux set-window-option -t "$2" synchronize-panes ${syncValue}
+	tmux set-window-option -t "$2" synchronize-panes ${syncvalue}
 }
 
-# Check if tmux is available
+# check if tmux is available
 if [ -z "$(which tmux)" ]; then
-	echo "${THIS_BASENAME}"
+	echo "${this_basename}"
 	echo
 
-	echo "TMUX is not avaiable."
+	echo "tmux is not avaiable."
 	echo
 
 	exit;
 fi
 
-# Check main parameters
-analyseParameters "$@"
+# check main parameters
+analyseparameters "$@"
 
-# Check if SSH-Command is available
-if [ -z "$(which ${SSH_COMMAND})" ]; then
-	echo "SSH-Command '${SSH_COMMAND}' not found via 'which'."
+# check if ssh-command is available
+if [ -z "$(which ${ssh_command})" ]; then
+	echo "ssh-command '${ssh_command}' not found via 'which'."
 
 	exit
 fi
 
-# Check if filenames with connection-strings are given
-if [ "$FILENAME" != "" ]; then
-	output "* Reading file '${FILENAME}' with host-connection-string."
+# check if filenames with connection-strings are given
+if [ "$filename" != "" ]; then
+	output "* reading file '${filename}' with host-connection-string."
 
-	# Walk through all given filenames
-	for filename in $FILENAME; do
-		# Walk through all available connection strings
-		while read connHost; do
-			output "* Adding host '${connHost}'"
+	# walk through all given filenames
+	for filename in $filename; do
+		# walk through all available connection strings
+		while read connhost; do
+			output "* adding host '${connhost}'"
 
-			# Add connection string to currently set hosts
-			HOSTS="$HOSTS $connHost"
+			# add connection string to currently set hosts
+			hosts="$hosts $connhost"
 		done < "${filename}"
 	done
 fi
 
-# Check if tmux-session is available
-if tmux ls 2> /dev/null | grep -q "${TMUX_SESSION_NAME}"; then
-	# Setup synchronizing panes
-	synchronizePanes ${SYNCHRONIZE_PANES} ${TMUX_SESSION_NAME}
+# check if tmux-session is available
+if tmux ls 2> /dev/null | grep -q "${tmux_session_name}"; then
+	# setup synchronizing panes
+	synchronizepanes ${synchronize_panes} ${tmux_session_name}
 
-	# Attach to available tmux-session
-	tmux attach -t "${TMUX_SESSION_NAME}"
+	# attach to available tmux-session
+	tmux attach -t "${tmux_session_name}"
 	exit
 fi
 
-# Hosts available ?
-if [ -z "${HOSTS}" ]; then
-	output "* Hosts not given."
+# hosts available ?
+if [ -z "${hosts}" ]; then
+	output "* hosts not given."
 
 	syntax
 
 	exit
 fi
 
-initTmuxCall="true"
+inittmuxcall="true"
 
-# Walk through hosts
-HOSTS=$(echo $HOSTS | tr , ' ')
+# walk through hosts
+hosts=$(echo $hosts | tr , ' ')
 
-for host in ${HOSTS}; do
-	connectString=""
+for host in ${hosts}; do
+	connectstring=""
 	hostname=""
 	port=""
 
-	# Separate host and port, if given
+	# separate host and port, if given
 	if echo ${host} | grep -q ':'; then
-		# Remove port from string
+		# remove port from string
 		hostname=$(echo $host | cut -d: -f1)
-		connectString=${hostname}
+		connectstring=${hostname}
 
-		# Remove host from string
+		# remove host from string
 		port=$(echo $host | cut -d: -f2)
 	else
-		connectString=${host}
+		connectstring=${host}
 	fi
 
-	# Add user-part
-	if [ "${USER}" != "" ]; then
-		connectString="${USER}@${connectString}"
+	# add user-part
+	if [ "${user}" != "" ]; then
+		connectstring="${user}@${connectstring}"
 	fi
 
-	# Port
+	# port
 	if [ "${port}" != "" ]; then
-		connectString="-p ${port} ${connectString}"
+		connectstring="-p ${port} ${connectstring}"
 	fi
 
-	# Add identity-part
-	if [ "${IDENTITY}" != "" ]; then
-		connectString="-i ${IDENTITY} ${connectString}"
+	# add identity-part
+	if [ "${identity}" != "" ]; then
+		connectstring="-i ${identity} ${connectstring}"
 	fi
 
-    # Add ssh_args-part
-	if [ "${SSH_ARGS}" != "" ]; then
-		connectString="${SSH_ARGS} ${connectString}"
+    # add ssh_args-part
+	if [ "${ssh_args}" != "" ]; then
+		connectstring="${ssh_args} ${connectstring}"
 	fi
 
-	# Finalize connect-string
-	connectString="${SSH_COMMAND} ${connectString}"
+	# finalize connect-string
+	connectstring="${ssh_command} ${connectstring}"
 
-	# Output
-	output "* Connecting '${connectString}'"
+	# output
+	output "* connecting '${connectstring}'"
 
-	# First Call, inits the tmux-session
-	if [ "${initTmuxCall}" = "true" ]; then
-		tmux new-session -d -s "${TMUX_SESSION_NAME}" "${connectString}"
+	# first call, inits the tmux-session
+	if [ "${inittmuxcall}" = "true" ]; then
+		tmux new-session -d -s "${tmux_session_name}" "${connectstring}"
 
-    # If our initial ssh connection has failed, do not mark initTmuxCall as false since tmux will have aborted.
-    # We'll need to try to start a new tmux session for the next host.
-    if tmux ls 2> /dev/null | grep -q "${TMUX_SESSION_NAME}"; then
-		  initTmuxCall="false"
+    # if our initial ssh connection has failed, do not mark inittmuxcall as false since tmux will have aborted.
+    # we'll need to try to start a new tmux session for the next host.
+    if tmux ls 2> /dev/null | grep -q "${tmux_session_name}"; then
+		  inittmuxcall="false"
     fi
 	else
-    tmux split-window -t "${TMUX_SESSION_NAME}" "${connectString}" && \
-    tmux select-layout -t "${TMUX_SESSION_NAME}" "${TMUX_LAYOUT}"
+    tmux split-window -t "${tmux_session_name}" "${connectstring}" && \
+    tmux select-layout -t "${tmux_session_name}" "${tmux_layout}"
 	fi
 done
 
-# If no session was able to start, say so and just exit.
-if ! tmux ls 2> /dev/null | grep -q "${TMUX_SESSION_NAME}"; then
-  echo "All connections have failed."
+# if no session was able to start, say so and just exit.
+if ! tmux ls 2> /dev/null | grep -q "${tmux_session_name}"; then
+  echo "all connections have failed."
   exit 1
 fi
 
-# Setup synchronizing panes
-synchronizePanes ${SYNCHRONIZE_PANES} ${TMUX_SESSION_NAME}
+# setup synchronizing panes
+synchronizepanes ${synchronize_panes} ${tmux_session_name}
 
-# Attach to tmux session
-tmux attach-session -t "${TMUX_SESSION_NAME}"
+# attach to tmux session
+tmux attach-session -t "${tmux_session_name}"
